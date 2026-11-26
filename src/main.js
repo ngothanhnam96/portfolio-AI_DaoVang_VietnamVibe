@@ -11,6 +11,7 @@ import { buy, createRun, finishLevel, leaveShop, levelFor } from "./core/run.js"
 import { SHOP_ITEMS, modsFromPerks } from "./core/shop.js";
 import { backdropSvg, hookSvg, itemSvg, rigSvg, shopkeeperSvg } from "./ui/art.js";
 import { createAudio } from "./ui/audio.js";
+import { icon } from "./ui/icons.js";
 import { load, save } from "./ui/storage.js";
 
 const $ = (id) => document.getElementById(id);
@@ -40,23 +41,24 @@ const nodes = new Map(); // item uid → <g>
 
 function renderHome() {
   $("hero-art").innerHTML = rigSvg();
-  $("total-best").textContent = totalBest(progress) ? `🏆 ${money(totalBest(progress))}` : "";
+  $("total-best").innerHTML = totalBest(progress) ? `${icon("trophy")}${money(totalBest(progress))}` : "";
   $("regions").innerHTML = REGIONS.map((r, i) => {
     const open = isUnlocked(progress, r.id);
     const rec = recordOf(progress, r.id);
     const status = !open
-      ? `🔒 Qua ${esc(REGIONS[i - 1].name)} để mở`
-      : rec.cleared ? `✅ Đã chinh phục · Kỷ lục ${money(rec.best)}`
+      ? `Qua ${esc(REGIONS[i - 1].name)} để mở`
+      : rec.cleared ? `Đã chinh phục · Kỷ lục ${money(rec.best)}`
       : rec.best ? `Kỷ lục ${money(rec.best)} · ${rec.furthest}/${LEVELS_PER_REGION} màn` : "Chưa đào lần nào";
+    const mark = !open ? icon("lock", 14) : rec.cleared ? icon("check", 14) : "";
     return `<button class="region${open ? "" : " locked"}" type="button" data-region="${r.id}" ${open ? "" : "disabled"}
         aria-label="${esc(r.name)}, ${esc(r.province)}. ${esc(status)}">
       <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${backdropSvg(r.id, "card")}</svg>
       <span class="region-body">
-        <span class="region-diff">${"⛏".repeat(r.difficulty + 1)}</span>
+        <span class="region-diff" aria-hidden="true">${icon("pickaxe", 14).repeat(r.difficulty + 1)}</span>
         <b>${esc(r.name)}</b>
         <span class="region-prov">${esc(r.province)}</span>
         <span class="region-tag">${esc(r.tagline)}</span>
-        <span class="region-status">${status}</span>
+        <span class="region-status">${mark}${status}</span>
       </span>
     </button>`;
   }).join("");
@@ -104,7 +106,7 @@ const cardOpen = () => !$("overlay").hidden;
 function perksLine(perks) {
   const owned = Object.keys(perks).filter((id) => perks[id]);
   if (!owned.length) return "";
-  return `<p class="perks">Mang theo: ${owned.map((id) => `${SHOP_ITEMS[id].icon} ${esc(SHOP_ITEMS[id].name)}`).join(" · ")}</p>`;
+  return `<p class="perks">Mang theo: ${owned.map((id) => `<span class="perk">${icon(id, 14)}${esc(SHOP_ITEMS[id].name)}</span>`).join(" · ")}</p>`;
 }
 
 function showIntro() {
@@ -115,9 +117,9 @@ function showIntro() {
     <p class="kicker">${esc(region.name)} · Màn ${run.levelIndex + 1}/${LEVELS_PER_REGION}</p>
     <h2 id="card-title">Mục tiêu ${money(level.target)}</h2>
     <p>${esc(run.levelIndex === 0 ? region.tagline : "Bà Tư đã đi. Mai quay lại bãi đào.")}</p>
-    <p class="meta">⏱ ${time} giây · 👛 Ví: ${money(run.wallet)}</p>
+    <p class="meta"><span class="perk">${icon("timer", 14)}${time} giây</span> · <span class="perk">${icon("wallet", 14)}Ví: ${money(run.wallet)}</span></p>
     ${perksLine(run.perks)}
-    <div class="row"><button class="btn primary" data-act="go" autofocus>Thả móc thôi!</button>
+    <div class="row"><button class="btn primary" data-act="go" autofocus>Thả móc thôi</button>
     <button class="btn ghost" data-act="home">Về trang chủ</button></div>`);
 }
 
@@ -125,7 +127,7 @@ function showPause() {
   openCard(`
     <h2 id="card-title">Tạm dừng</h2>
     <p>Đồng hồ đã dừng. Mai đang ngồi uống nước.</p>
-    <div class="row"><button class="btn primary" data-act="resume" autofocus>▶ Chơi tiếp</button>
+    <div class="row"><button class="btn primary" data-act="resume" autofocus>${icon("play")}Chơi tiếp</button>
     <button class="btn ghost" data-act="quit">Bỏ chuyến này</button></div>`);
 }
 
@@ -136,33 +138,33 @@ function showShop(result) {
     const bought = run.shop.bought.includes(o.id);
     const poor = run.wallet < o.price;
     return `<li class="good${bought ? " bought" : ""}">
-      <span class="good-icon" aria-hidden="true">${it.icon}</span>
+      <span class="good-icon" aria-hidden="true">${icon(o.id, 18)}</span>
       <span class="good-text"><b>${esc(it.name)}</b><small>${esc(it.desc)}</small></span>
       <button class="btn small${bought ? "" : " primary"}" data-buy="${o.id}" ${bought || poor ? "disabled" : ""}>
         ${bought ? "Đã mua" : `${money(o.price)}`}</button></li>`;
   }).join("");
   openCard(`
-    ${result ? `<p class="kicker">Qua màn ${result.index + 1}! +${money(result.earned)}</p>` : ""}
+    ${result ? `<p class="kicker">Qua màn ${result.index + 1} · +${money(result.earned)}</p>` : ""}
     <h2 id="card-title">Gánh hàng Bà Tư</h2>
     ${shopkeeperSvg()}
     <p class="say">“Con gái đào giỏi quá! Mua gì cho màn sau không con?”</p>
-    <p class="meta">👛 Ví của Mai: <b>${money(run.wallet)}</b></p>
+    <p class="meta"><span class="perk">${icon("wallet", 14)}Ví của Mai: <b>${money(run.wallet)}</b></span></p>
     <ul class="goods">${items}</ul>
     <p class="hint">${esc(region.fact)}</p>
-    <div class="row"><button class="btn primary" data-act="leave">Lên đường ➜</button></div>`);
+    <div class="row"><button class="btn primary" data-act="leave">Lên đường</button></div>`);
 }
 
 function showEnd(newBest) {
   const region = regionById(run.regionId);
   const won = run.status === "won";
   const next = REGIONS[REGIONS.findIndex((r) => r.id === run.regionId) + 1];
-  const rows = run.results.map((r) => `<li>Màn ${r.index + 1}: ${money(r.earned)} ${r.passed ? "✅" : "❌"}</li>`).join("");
+  const rows = run.results.map((r) => `<li>Màn ${r.index + 1}: ${money(r.earned)} ${r.passed ? `<span class="pass">${icon("check", 14)}</span>` : `<span class="fail">${icon("x", 14)}</span>`}</li>`).join("");
   openCard(`
     <p class="kicker">${esc(region.name)}</p>
-    <h2 id="card-title">${won ? "🎉 Chinh phục vùng đất!" : "⌛ Hết giờ rồi!"}</h2>
-    <p>${won ? (next ? `Đường tới <b>${esc(next.name)}</b> đã mở.` : "Mai đã đào khắp bốn miền. Tuyệt vời!") : "Chưa đủ tiền mục tiêu. Thử lại nhé, bãi đào sẽ khác đi."}</p>
+    <h2 id="card-title">${won ? "Chinh phục vùng đất" : "Hết giờ rồi"}</h2>
+    <p>${won ? (next ? `Đường tới <b>${esc(next.name)}</b> đã mở.` : "Mai đã đào khắp bốn miền.") : "Chưa đủ tiền mục tiêu. Thử lại nhé, bãi đào sẽ khác đi."}</p>
     <ul class="results">${rows}</ul>
-    <p class="score">Tổng điểm: <b>${money(run.score)}</b>${newBest ? ` <span class="badge">Kỷ lục mới!</span>` : ""}</p>
+    <p class="score">Tổng điểm: <b>${money(run.score)}</b>${newBest ? ` <span class="badge">Kỷ lục mới</span>` : ""}</p>
     <div class="row"><button class="btn primary" data-act="again" autofocus>Đào lại</button>
     <button class="btn ghost" data-act="home">Về trang chủ</button></div>`);
 }
@@ -300,7 +302,7 @@ function react(e) {
     }
     case "end":
       if (e.passed) audio.win(); else audio.lose();
-      announce(e.passed ? "Đạt mục tiêu!" : "Hết giờ, chưa đạt mục tiêu.");
+      announce(e.passed ? "Đạt mục tiêu." : "Hết giờ, chưa đạt mục tiêu.");
       break;
   }
 }
@@ -379,14 +381,18 @@ $("regions").addEventListener("click", (e) => {
 });
 $("sound-btn").addEventListener("click", () => {
   const on = audio.toggle();
-  $("sound-btn").textContent = on ? "🔊 Âm thanh" : "🔇 Tắt tiếng";
+  setSoundLabel(on);
   $("sound-btn").setAttribute("aria-pressed", String(on));
   save("muted", !on);
 });
 if (!audio.state.on) {
-  $("sound-btn").textContent = "🔇 Tắt tiếng";
+  setSoundLabel(false);
   $("sound-btn").setAttribute("aria-pressed", "false");
 }
+function setSoundLabel(on) {
+  $("sound-btn").innerHTML = `${icon(on ? "volume" : "mute")}<span>${on ? "Âm thanh" : "Tắt tiếng"}</span>`;
+}
+for (const slot of document.querySelectorAll("i[data-icon]")) slot.outerHTML = icon(slot.dataset.icon);
 
 window.addEventListener("keydown", (e) => {
   if (cardOpen()) {
