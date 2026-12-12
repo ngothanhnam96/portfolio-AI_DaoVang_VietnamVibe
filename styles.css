@@ -98,7 +98,12 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 16px 32px; }
 .stage-wrap { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 40px #000a; background: #000; }
 .stage { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; touch-action: manipulation; cursor: crosshair; user-select: none; }
 .stage:focus-visible { outline: 3px solid var(--gold-2); outline-offset: -3px; }
-#rope { stroke: #e8dcc0; stroke-width: 2.2; }
+#rope { stroke: #e8dcc0; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 2px 2px #0007); }
+#rope-twist { stroke: #9d8a62; stroke-width: 3; stroke-dasharray: 2 5; pointer-events: none; }
+.fx-dot { animation: fxFly .7s cubic-bezier(.15,.7,.3,1) forwards; }
+.fx-ring { transform-box: fill-box; transform-origin: center; animation: fxRing .5s ease-out forwards; }
+@keyframes fxFly { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+@keyframes fxRing { to { transform: scale(3.4); opacity: 0; } }
 .item .sparkle { animation: twinkle 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes twinkle { 50% { opacity: .2; transform: scale(.6); } }
 .floater { font-weight: 800; font-size: 26px; paint-order: stroke; stroke: #1a120b; stroke-width: 5px; animation: floatUp 1.2s ease-out forwards; }

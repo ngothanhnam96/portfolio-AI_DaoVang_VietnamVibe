@@ -11,6 +11,7 @@ import { buy, createRun, finishLevel, leaveShop, levelFor } from "./core/run.js"
 import { SHOP_ITEMS, modsFromPerks } from "./core/shop.js";
 import { backdropSvg, hookSvg, itemSvg, rigSvg, shopkeeperSvg } from "./ui/art.js";
 import { createAudio } from "./ui/audio.js";
+import { burstSvg, fxKindFor } from "./ui/fx.js";
 import { haloDefs, lightSvg } from "./ui/light.js";
 import { icon } from "./ui/icons.js";
 import { load, save } from "./ui/storage.js";
@@ -282,6 +283,13 @@ function floater(x, y, text, cls) {
   setTimeout(() => t.remove(), 1200);
 }
 
+function burst(kind, x, y) {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.innerHTML = burstSvg(kind, x, y, (x * 7 + y) | 0);
+  $("floaters").appendChild(g);
+  setTimeout(() => g.remove(), 800);
+}
+
 function announce(text) {
   $("live").textContent = text;
 }
@@ -290,13 +298,14 @@ function react(e) {
   const at = { x: FIELD.anchorX + 70, y: FIELD.anchorY - 10 };
   switch (e.type) {
     case "fire": audio.fire(); break;
-    case "grab": audio.grab(); break;
+    case "grab": audio.grab(); burst("grit", e.item.x, e.item.y); break;
     case "miss": break;
     case "bounce": audio.bounce(); floater(e.item.x, e.item.y - 30, "Vướng rễ!", "bad"); break;
-    case "sting": audio.sting(); floater(e.item.x, e.item.y - 26, `-${e.penalty}s`, "bad"); nodes.get(e.item.uid)?.remove(); break;
+    case "sting": audio.sting(); burst("sting", e.item.x, e.item.y); floater(e.item.x, e.item.y - 26, `-${e.penalty}s`, "bad"); nodes.get(e.item.uid)?.remove(); break;
     case "cut": audio.cut(); nodes.get(e.item.uid)?.remove(); floater(at.x, at.y + 40, "✂", "bad"); break;
     case "collect": {
       audio.collect(e.value);
+      burst(fxKindFor(e.item.type), at.x, at.y + 6);
       nodes.get(e.item.uid)?.remove();
       const extra = e.contents?.kind === "time" ? " +8s" : e.contents?.kind === "strength" ? " 💪" : "";
       floater(at.x, at.y, e.value ? `+${money(e.value)}${extra}` : extra.trim() || "+0", e.value >= 400 ? "big" : "good");
@@ -315,6 +324,9 @@ function render() {
   const rope = $("rope");
   rope.setAttribute("x2", tip.x.toFixed(1));
   rope.setAttribute("y2", tip.y.toFixed(1));
+  const twist = $("rope-twist");
+  twist.setAttribute("x2", tip.x.toFixed(1));
+  twist.setAttribute("y2", tip.y.toFixed(1));
   $("hook").setAttribute("transform", `translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${(-state.angle * 180 / Math.PI).toFixed(1)})`);
   const crank = $("rig").querySelector(".crank");
   if (crank && state.mode === "reel") crank.setAttribute("transform", `translate(${FIELD.anchorX} ${FIELD.anchorY - 6}) rotate(${(-state.length * 3) % 360})`);
