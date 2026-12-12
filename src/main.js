@@ -11,6 +11,7 @@ import { buy, createRun, finishLevel, leaveShop, levelFor } from "./core/run.js"
 import { SHOP_ITEMS, modsFromPerks } from "./core/shop.js";
 import { backdropSvg, hookSvg, itemSvg, rigSvg, shopkeeperSvg } from "./ui/art.js";
 import { createAudio } from "./ui/audio.js";
+import { haloDefs, lightSvg } from "./ui/light.js";
 import { icon } from "./ui/icons.js";
 import { load, save } from "./ui/storage.js";
 
@@ -200,6 +201,8 @@ function startRegion(regionId) {
   run = createRun(regionId, SEED ?? (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0);
   show("game");
   $("backdrop").innerHTML = backdropSvg(regionId, "st");
+  $("halo-defs").innerHTML = haloDefs();
+  $("light").innerHTML = lightSvg(regionId, "st");
   $("rig").innerHTML = rigSvg();
   $("hook").innerHTML = hookSvg();
   $("items").innerHTML = "";

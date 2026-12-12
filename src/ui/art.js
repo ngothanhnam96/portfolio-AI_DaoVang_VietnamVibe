@@ -5,6 +5,7 @@
 
 import { FIELD } from "../core/hook.js";
 import { ITEMS } from "../core/items.js";
+import { haloSvg } from "./light.js";
 
 const f = (n) => Number(n.toFixed(1));
 
@@ -128,7 +129,8 @@ export function itemSvg(item, { reveal = false } = {}) {
     case "hive": body = hive(r); break;
     default: throw new Error(`No art for ${item.type}`);
   }
-  return `<g class="item item-${item.type}">${body}</g>`;
+  const glow = { "gold-s": "#ffd34d", "gold-m": "#ffd34d", "gold-l": "#ffd34d", "gold-xl": "#ffd34d", jade: "#3ee09a", ruby: "#ff4d7a" }[item.type];
+  return `<g class="item item-${item.type}">${glow ? haloSvg(r, glow) : ""}${body}</g>`;
 }
 
 // ── Hook, winch and characters ──────────────────────────────────────────
