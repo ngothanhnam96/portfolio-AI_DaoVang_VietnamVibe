@@ -10,6 +10,7 @@ const KINDS = {
   jade: { colors: ["#3ee09a", "#c9ffe6", "#2fae74"], n: 10, reach: 48, ring: "#a6ffd5" },
   ruby: { colors: ["#ff4d7a", "#ffd0dc", "#d82a55"], n: 10, reach: 48, ring: "#ffb3c6" },
   grit: { colors: ["#c9a46a", "#8b6a3c", "#e6cf9f"], n: 8, reach: 30, ring: "#d9bd86" },
+  goal: { colors: ["#ffd34d", "#fff2b0", "#f2bf3a", "#ffe38a"], n: 30, reach: 150, ring: "#fff2b0" },
   sting: { colors: ["#ff6b5a", "#ffb199", "#d32f2f"], n: 9, reach: 40, ring: "#ff8f80" },
 };
 

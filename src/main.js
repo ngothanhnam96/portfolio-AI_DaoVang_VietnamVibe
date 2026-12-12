@@ -11,6 +11,7 @@ import { buy, createRun, finishLevel, leaveShop, levelFor } from "./core/run.js"
 import { SHOP_ITEMS, modsFromPerks } from "./core/shop.js";
 import { backdropSvg, hookSvg, itemSvg, rigSvg, shopkeeperSvg } from "./ui/art.js";
 import { createAudio } from "./ui/audio.js";
+import { confettiHtml } from "./ui/confetti.js";
 import { burstSvg, fxKindFor } from "./ui/fx.js";
 import { haloDefs, lightSvg } from "./ui/light.js";
 import { icon } from "./ui/icons.js";
@@ -23,6 +24,7 @@ const money = (n) => Math.round(n).toLocaleString("vi-VN");
 const params = new URLSearchParams(location.search);
 const DEMO = params.has("demo");
 const DEBUG = params.has("debug");
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SEED = params.has("seed") ? Number(params.get("seed")) >>> 0 : null;
 
 const audio = createAudio();
@@ -162,6 +164,7 @@ function showEnd(newBest) {
   const next = REGIONS[REGIONS.findIndex((r) => r.id === run.regionId) + 1];
   const rows = run.results.map((r) => `<li>Màn ${r.index + 1}: ${money(r.earned)} ${r.passed ? `<span class="pass">${icon("check", 14)}</span>` : `<span class="fail">${icon("x", 14)}</span>`}</li>`).join("");
   openCard(`
+    ${won && !REDUCED ? confettiHtml(run.score | 0, 40) : ""}
     <p class="kicker">${esc(region.name)}</p>
     <h2 id="card-title">${won ? "Chinh phục vùng đất" : "Hết giờ rồi"}</h2>
     <p>${won ? (next ? `Đường tới <b>${esc(next.name)}</b> đã mở.` : "Mai đã đào khắp bốn miền.") : "Chưa đủ tiền mục tiêu. Thử lại nhé, bãi đào sẽ khác đi."}</p>
@@ -220,6 +223,7 @@ function beginLevel() {
     `<g data-uid="${it.uid}" transform="translate(${it.x} ${it.y})">${itemSvg(it, { reveal: state.reveal })}</g>`).join("");
   for (const g of $("items").children) nodes.set(Number(g.dataset.uid), g);
   $("floaters").innerHTML = "";
+  goalShown = false;
   $("hud-region").textContent = regionById(run.regionId).name;
   $("hud-level").textContent = `${run.levelIndex + 1}/${LEVELS_PER_REGION}`;
   $("hud-target").textContent = money(state.target);
@@ -271,6 +275,8 @@ function frame(now) {
   }
   raf = requestAnimationFrame(frame);
 }
+
+let goalShown = false;
 
 function floater(x, y, text, cls) {
   const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -341,6 +347,12 @@ function render() {
   $("hud-earned").textContent = money(state.earned);
   $("hud-bar").style.width = `${Math.min(100, (state.earned / state.target) * 100).toFixed(1)}%`;
   $("hud-bar").classList.toggle("done", state.earned >= state.target);
+  // The moment the target is reached: a big gold burst and a word, once per level.
+  if (!goalShown && state.earned >= state.target) {
+    goalShown = true;
+    burst("goal", FIELD.width / 2, 300);
+    floater(FIELD.width / 2, 250, "Đạt mục tiêu!", "big");
+  }
   const secs = Math.ceil(state.timeLeft);
   $("hud-time").textContent = String(secs);
   $("hud-time").classList.toggle("low", secs <= 10);

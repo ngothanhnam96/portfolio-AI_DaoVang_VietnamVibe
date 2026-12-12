@@ -88,3 +88,9 @@ immutable values.
   The rope has a second dashed line on top so it reads as twisted cord, with a soft shadow.
 - **Fit:** on a short window the field shrinks (never below 640px wide) so the hook button
   stays in view.
+
+## Second pass
+
+- **Goal moment**: the first time a level's earnings reach the target, a big gold burst (`goal` in `fx.js`) and "Đạt mục tiêu!" appear mid-field, and the progress bar glows green.
+- **Win card**: a win drops gold, jade and ruby confetti behind the title (`src/ui/confetti.js`). Reduced motion skips it.
+- **Locked regions** keep their colours, dimmed rather than grey.

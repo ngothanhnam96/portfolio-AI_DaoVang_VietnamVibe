@@ -69,7 +69,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 16px 32px; }
 }
 .region > svg { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; height: auto; }
 .region:hover:not(:disabled), .region:focus-visible { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 8px 24px #0008; }
-.region.locked { cursor: not-allowed; filter: grayscale(.85) brightness(.7); }
+/* A locked region keeps its colours, dimmed rather than grey, so what is ahead looks worth earning. */
+.region.locked { cursor: not-allowed; filter: grayscale(.45) brightness(.78); }
 .region-body { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 16px; }
 .region-body b { font-size: 1.05rem; }
 .region-diff { display: flex; gap: 2px; color: var(--gold); margin-bottom: 4px; }
@@ -90,7 +91,19 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 16px 32px; }
 .money b { color: var(--gold-2); }
 .bar { height: 6px; border-radius: 6px; background: #0006; margin-top: 4px; overflow: hidden; }
 .bar-fill { height: 100%; width: 0; background: var(--gold); transition: width .25s var(--ease); }
-.bar-fill.done { background: var(--good); }
+.bar-fill.done { background: var(--good); animation: goal-glow 1.2s ease-in-out infinite alternate; }
+@keyframes goal-glow { to { box-shadow: 0 0 10px 1px rgba(125, 255, 176, .7); } }
+/* Scraps burst up from behind the title on a win, then tumble down the card. */
+.card { position: relative; }
+.card > :not(.confetti) { position: relative; z-index: 1; }
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; border-radius: inherit; }
+.confetti i { position: absolute; top: 90px; opacity: 0; animation: confetti 2.4s cubic-bezier(0.2, 0.7, 0.4, 1) both; }
+@keyframes confetti {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  8% { opacity: 1; }
+  25% { transform: translate(calc(var(--dx) * 0.5), -80px) rotate(calc(var(--r) * 0.4)); opacity: 1; }
+  100% { transform: translate(var(--dx), 480px) rotate(var(--r)); opacity: 0; }
+}
 #hud-time { font-variant-numeric: tabular-nums; }
 #hud-time.low { color: var(--bad); animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .45; } }
