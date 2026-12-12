@@ -77,3 +77,14 @@ immutable values.
   that turns green at the target, and a pulsing clock in the last 10 seconds with a tick sound.
 - **Accessibility:** the stage is focusable (`role="application"`), cards are modal dialogs
   with autofocus, and an `aria-live` region announces each find. Reduced motion is respected.
+
+## Visual polish pass
+
+- **Lighting (`src/ui/light.js`):** each region has a lamp colour, a depth fade that darkens the
+  ground towards the bottom, soft blurred light shafts and a vignette, drawn over the items.
+  Gold, jade and rubies get a radial halo so they look lit from within.
+- **Effects (`src/ui/fx.js`):** spark bursts for a grab (grit), a find reaching the basket
+  (gold, jade or ruby sparks) and a sting. They are CSS-animated SVG and remove themselves.
+  The rope has a second dashed line on top so it reads as twisted cord, with a soft shadow.
+- **Fit:** on a short window the field shrinks (never below 640px wide) so the hook button
+  stays in view.
