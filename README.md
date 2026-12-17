@@ -1,4 +1,18 @@
-# ⛏️ Đào Vàng — Mai và chiếc tời tre
+<p align="center">
+  <img src="docs/banner.svg" alt="Đào Vàng" width="100%">
+</p>
+
+<p align="center">
+  <b>A swinging-hook gold-digging game across four Vietnamese landscapes.</b>
+</p>
+
+<p align="center">
+  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-64%20passing-3f9a2f?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/screens/title.png" alt="Choosing a region to dig in" width="88%">
+</p>
 
 A swinging-hook gold-digging game for the browser, set in four Vietnamese landscapes. Mai, a
 young prospector in a nón lá, cranks a bamboo winch. Her hook swings like a pendulum. Drop it
@@ -7,6 +21,14 @@ the level's target before the clock runs out.
 
 Zero dependencies, no build step, no image files. Every landscape, item and character is
 drawn in SVG from code, and every sound is synthesised with WebAudio.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screens/title.png" alt="Choose a land"><br><b>Choose a land</b><br><sub>Four regions, each with its own earth, rocks and gold.</sub></td>
+  </tr>
+</table>
 
 ## The regions
 
